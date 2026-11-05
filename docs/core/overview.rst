@@ -133,6 +133,8 @@ such as Flask-WTF's :class:`~flask_wtf.FlaskForm`, mix in
 :class:`~wtforms_htmx.HtmxFormMixin` first:
 ``class PostForm(HtmxFormMixin, FlaskForm)``.
 
+.. _overview-view:
+
 The view
 ~~~~~~~~
 
@@ -140,6 +142,11 @@ Call :meth:`~wtforms_htmx.HtmxFormMixin.partial` before your usual
 form handling. For an htmx request, it returns an
 :class:`~wtforms_htmx.HtmxResponse` with the HTML fragment to send
 back. Otherwise it returns ``None`` and the view goes on as usual.
+
+The htmx requests go to the URL of the page. When the form posts to
+another URL, set :attr:`~wtforms_htmx.HtmxMeta.htmx_endpoint` to that
+URL in the form's ``__init__``. Every view that builds the form then
+renders the same URL, including in the fragments it sends back.
 
 Save only when :attr:`~wtforms_htmx.HtmxFormMixin.submitter` is the
 save button. Without JavaScript, a click on ``Regenerate`` is a

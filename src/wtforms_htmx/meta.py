@@ -34,7 +34,13 @@ class HtmxMeta(DefaultMeta):
     """
 
     htmx_endpoint: str = ""
-    """URL of every request the library emits. Default: the current URL."""
+    """URL of every request the library emits.
+
+    Default: empty, so the browser sends the requests to the URL of the
+    page that shows the form. When the form posts to another URL, set it
+    each time the form is built, for instance in the form's ``__init__``.
+    Otherwise the fields in a partial response post to the page.
+    """
 
     htmx_method: str = "post"
     """Lowercase HTTP verb for every auto-wired request (``"post"`` by

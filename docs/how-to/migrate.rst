@@ -235,7 +235,7 @@ A field posts to :attr:`~wtforms_htmx.HtmxMeta.htmx_endpoint`, the URL of
 the current page by default. It ignores the ``action`` and the
 :htmx-attr:`hx-post` of the :mdn-tag:`form`. For a form posted to another
 URL, such as a form in a dialog, set ``htmx_endpoint`` to that URL, or
-turn inline validation off for this form.
+turn inline validation off for this form. See :ref:`overview-view`.
 
 Check that a field with an invalid value shows its error when the user
 leaves it.
@@ -289,7 +289,8 @@ htmx swaps a whole page into a field
 A field gets a 405 error when the user leaves it
     The form posts to another URL than the page, and the page only
     accepts GET. Set :attr:`~wtforms_htmx.HtmxMeta.htmx_endpoint`, see
-    step 8.
+    step 8. If the error only comes after a first request, the view
+    that handles the post builds the form without it.
 
 ``AttributeError`` in a validator when the user leaves a field
     The validator reads an attribute that ``__init__`` sets after
