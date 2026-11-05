@@ -83,7 +83,7 @@ The view, here with Flask:
     def edit_post():
         form = PostForm(request.form or None, headers=request.headers)
         if result := form.partial():
-            return Response(result.body, headers=result.headers)
+            return Response(result.body, status=result.status, headers=result.headers)
 
         if form.submitter is form.save and form.validate():
             save_post(form.data)
@@ -178,9 +178,10 @@ Callbacks run while the form is built, before
 (:attr:`Meta.csrf <wtforms.meta.DefaultMeta.csrf>`), the form checks the
 token first. With an invalid token, no callback runs and the error is
 set on the CSRF field. On an htmx request,
-:meth:`~wtforms_htmx.HtmxFormMixin.partial` returns an empty response
-that leaves the page as it is. On a plain submit, the view shows the
-form with its CSRF error, as for any CSRF error.
+:meth:`~wtforms_htmx.HtmxFormMixin.partial` returns an empty 400
+response that leaves the page as it is. htmx fires its error events, so
+the page can tell the user to reload. On a plain submit, the view shows
+the form with its CSRF error, as for any CSRF error.
 
 The form checks the token only when the request fires one of its
 trigger declarations or validates one of its fields inline. A plain

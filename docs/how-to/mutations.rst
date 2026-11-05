@@ -345,7 +345,7 @@ click as a submit. Give the form a save button, and save only when
         form = TagsForm(request.form or None, headers=request.headers)
 
         if result := form.partial():
-            return Response(result.body, headers=result.headers)
+            return Response(result.body, status=result.status, headers=result.headers)
 
         if form.submitter is form.save and form.validate():
             save(form.data)

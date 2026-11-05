@@ -19,9 +19,12 @@ Unreleased
   ``form.csrf_token.errors`` right after building the form must call
   :meth:`~wtforms.form.Form.validate` instead.
 - When an invalid CSRF token blocks an htmx request,
-  :meth:`~wtforms_htmx.HtmxFormMixin.partial` returns an empty response
-  that leaves the page as it is. Before, it returned ``None``,
-  and the full page of the view replaced the field.
+  :meth:`~wtforms_htmx.HtmxFormMixin.partial` returns an empty 400
+  response that leaves the page as it is. Before, it returned ``None``,
+  and the full page of the view replaced the field. The new
+  :attr:`HtmxResponse.status <wtforms_htmx.HtmxResponse.status>` holds
+  the status: pass it to the framework response. htmx then fires its
+  error events.
 
 Version 0.1.3
 -------------

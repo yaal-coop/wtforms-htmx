@@ -565,7 +565,9 @@ def test_invalid_csrf_token_leaves_the_page_as_it_is():
         meta={"csrf_context": {}},
         headers={"HX-Request": "true", "HX-Source": "button#add_tag"},
     )
-    assert form.partial() == HtmxResponse(body="", headers={"HX-Reswap": "none"})
+    assert form.partial() == HtmxResponse(
+        body="", headers={"HX-Reswap": "none"}, status=400
+    )
 
 
 def test_valid_csrf_token_runs_the_callbacks():
@@ -602,7 +604,9 @@ def test_invalid_csrf_token_runs_no_source_callback():
     )
     assert calls == []
     assert form.csrf_token.errors
-    assert form.partial() == HtmxResponse(body="", headers={"HX-Reswap": "none"})
+    assert form.partial() == HtmxResponse(
+        body="", headers={"HX-Reswap": "none"}, status=400
+    )
 
 
 def test_invalid_csrf_token_blocks_inline_validation():
@@ -617,7 +621,9 @@ def test_invalid_csrf_token_blocks_inline_validation():
         headers=htmx_headers("name"),
     )
     assert form.csrf_token.errors
-    assert form.partial() == HtmxResponse(body="", headers={"HX-Reswap": "none"})
+    assert form.partial() == HtmxResponse(
+        body="", headers={"HX-Reswap": "none"}, status=400
+    )
 
 
 def test_csrf_is_not_checked_on_a_plain_submit():

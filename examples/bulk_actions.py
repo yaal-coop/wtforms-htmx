@@ -171,7 +171,7 @@ class BulkActionsForm(ExampleForm):
 def bulk_actions():
     form = BulkActionsForm(request.form or None, headers=request.headers)
     if result := form.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
     toolbar = form.toolbar
     actions = (toolbar.mark_read, toolbar.mark_unread, toolbar.archive)

@@ -166,7 +166,7 @@ def combobox():
         headers=request.headers,
     )
     if result := form.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
     if form.submitter is not form.save:
         return render_template("combobox.html", form=form)

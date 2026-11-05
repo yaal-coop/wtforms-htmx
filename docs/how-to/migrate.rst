@@ -172,7 +172,7 @@ Then, form by form:
 
        form = ProfileForm(request.form or None, headers=request.headers)
        if result := form.partial():
-           return Response(result.body, headers=result.headers)
+           return Response(result.body, status=result.status, headers=result.headers)
 
 Render the CSRF token inside the :mdn-tag:`form`: an htmx request sends
 the fields of the closest form. With an invalid token, no callback runs,

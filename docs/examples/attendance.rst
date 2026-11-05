@@ -101,7 +101,7 @@ both ``validate()`` and the save path, because a click is not a save:
         state.users = [entry.data or "" for entry in form.users]
         state.cells = [entry.data or "" for entry in form.cells]
         if result := form.partial():
-            return Response(result.body, headers=result.headers)
+            return Response(result.body, status=result.status, headers=result.headers)
 
         return render_template("attendance.html", form=form)
 

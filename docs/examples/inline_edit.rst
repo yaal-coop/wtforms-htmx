@@ -88,7 +88,7 @@ View
         state = STATE["inline_edit"]
         form = InlineEditForm(request.form or None, obj=state, headers=request.headers)
         if result := form.partial():
-            return Response(result.body, headers=result.headers)
+            return Response(result.body, status=result.status, headers=result.headers)
 
         if form.submitter is form.cancel:
             return redirect(url_for("main.inline_edit"))

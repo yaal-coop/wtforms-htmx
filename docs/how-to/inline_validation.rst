@@ -31,7 +31,7 @@ Answer the validation requests from the view, with
 
     form = SignupForm(request.form or None, headers=request.headers)
     if result := form.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
 Render fields
 -------------

@@ -128,6 +128,7 @@ mutation:
     if result:
         return Response(
             result.body,
+            status=result.status,
             headers={**result.headers, "HX-Trigger": "itemAdded"},
         )
 

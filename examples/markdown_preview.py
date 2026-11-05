@@ -115,7 +115,7 @@ def markdown_preview():
     state = _STATE["markdown_preview"]
     form = MarkdownPreviewForm(request.form or None, obj=state, headers=request.headers)
     if result := form.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
     if form.submitter is form.save:
         form.populate_obj(state)

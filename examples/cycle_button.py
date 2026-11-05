@@ -82,7 +82,7 @@ def cycle_button():
     state = _STATE["cycle_button"]
     form = CycleButtonForm(request.form or None, obj=state, headers=request.headers)
     if result := form.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
     if form.submitter is not form.save:
         return render_template("cycle_button.html", form=form)

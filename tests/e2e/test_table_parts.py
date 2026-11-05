@@ -30,7 +30,10 @@ def test_table_part_target_is_swapped_out_of_band(page, htmx_version):
     page.route(
         "**/table-parts",
         lambda route: route.fulfill(
-            content_type="text/html", body=result.body, headers=result.headers
+            status=result.status,
+            content_type="text/html",
+            body=result.body,
+            headers=result.headers,
         ),
     )
     page.evaluate(

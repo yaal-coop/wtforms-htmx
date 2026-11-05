@@ -464,6 +464,6 @@ class PaginationForm(ExampleForm):
 def pagination():
     form = PaginationForm(request.args or None, headers=request.headers)
     if result := form.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
     return render_template("pagination.html", form=form)

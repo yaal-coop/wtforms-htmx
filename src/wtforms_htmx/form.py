@@ -326,7 +326,7 @@ class HtmxFormMixin:
         :htmx-header:`hx-retarget`), or ``None`` when there's no partial
         to produce: non-htmx request, :htmx-attr:`hx-boost` full-page swap, or
         nothing to re-render. When an invalid CSRF token blocked the
-        callbacks, it returns an empty response with
+        callbacks, it returns an empty 400 response with
         :htmx-header:`hx-reswap` set to ``none``, so the page stays as it is.
 
         Uses the request headers captured at form construction
@@ -341,7 +341,7 @@ class HtmxFormMixin:
 
             form = ProfileForm(request.form or None, headers=request.headers)
             if result := form.partial():
-                return Response(result.body, headers=result.headers)
+                return Response(result.body, status=result.status, headers=result.headers)
 
             if form.submitter is form.save and form.validate():
                 save(form.data)              # skipped on a no-JS mutation click
@@ -576,12 +576,12 @@ class HtmxFormMixin:
         state such as ``choices`` reflects the new data.
 
         With CSRF protection on, a submitted form with an invalid token runs
-        no callback. The error is set on the CSRF field, and :meth:`partial`
-        returns an empty response that leaves the page as it is. The token is
-        checked only when the request fires a trigger declaration of this
-        form or validates one of its fields inline. A plain submit, or a
-        request for another form of the page, leaves the check to
-        :meth:`~wtforms.form.Form.validate`.
+        no callback. The error is set on the CSRF field. On an htmx request,
+        :meth:`partial` returns an empty 400 response that leaves the page as
+        it is. The token is checked only when the request fires a trigger
+        declaration of this form or validates one of its fields inline. A
+        plain submit, or a request for another form of the page, leaves the
+        check to :meth:`~wtforms.form.Form.validate`.
         """
         if self.__dict__.get("_htmx_mutation") is not None:
             return

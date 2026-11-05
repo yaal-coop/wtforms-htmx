@@ -61,7 +61,7 @@ change the comparison:
     settings = SettingsForm(formdata, prefix="settings", headers=request.headers)
 
     if result := profile.partial() or settings.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
     if profile.submitter is profile.save and profile.validate():
         save(profile.data)

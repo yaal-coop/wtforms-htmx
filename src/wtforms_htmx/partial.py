@@ -25,8 +25,8 @@ if TYPE_CHECKING:
 class HtmxResponse:
     """An htmx partial response.
 
-    Pairs the body to return with any htmx response headers the
-    library computed for it.
+    Pairs the body to return with its status and any htmx response
+    headers the library computed for it.
     """
 
     body: str
@@ -38,7 +38,8 @@ class HtmxResponse:
     The library sets :htmx-header:`hx-retarget` (when the fragment's
     outer element is not the element htmx targeted) and
     :htmx-header:`hx-reswap` (``none`` when a selector target's callback
-    returns no body, or when an invalid CSRF token blocked the callbacks). Add any other htmx response header yourself
+    returns no body, or when an invalid CSRF token blocked the callbacks).
+    Add any other htmx response header yourself
     (:htmx-header:`hx-trigger` to fire a client event,
     :htmx-header:`hx-redirect`, :htmx-header:`hx-refresh`,
     :htmx-header:`hx-push-url`, :htmx-header:`hx-reselect`, …) by merging
@@ -47,10 +48,19 @@ class HtmxResponse:
         if result := form.partial():
             return Response(
                 result.body,
+                status=result.status,
                 headers={**result.headers, "HX-Trigger": "saved"},
             )
 
     The mapping may be read-only, so do not assign into it.
+    """
+
+    status: int = 200
+    """HTTP status of the response.
+
+    400 when an invalid CSRF token blocked the callbacks, 200 otherwise.
+    Pass it to the framework response. On a 400, htmx fires its error
+    events, so the page can tell the user to reload.
     """
 
 
@@ -279,7 +289,7 @@ def _compute_partial(
 
     mutation = getattr(form, "_htmx_mutation", None)
     if mutation is not None and mutation.csrf_blocked:
-        return HtmxResponse(body="", headers={"HX-Reswap": "none"})
+        return HtmxResponse(body="", headers={"HX-Reswap": "none"}, status=400)
 
     if mutation is not None and mutation.dispatched:
         return _render_mutation_response(form, mutation, request)

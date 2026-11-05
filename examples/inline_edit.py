@@ -146,7 +146,7 @@ def inline_edit():
     state = _STATE["inline_edit"]
     form = InlineEditForm(request.form or None, obj=state, headers=request.headers)
     if result := form.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
     # No-JS fallback: a plain Cancel POST round-trips through GET so the
     # page snaps back to the canonical state.

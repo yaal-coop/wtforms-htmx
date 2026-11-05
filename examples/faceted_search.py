@@ -530,7 +530,7 @@ class FacetedSearchForm(ExampleForm):
 def faceted_search():
     form = FacetedSearchForm(request.args or None, headers=request.headers)
     if result := form.partial():
-        return Response(result.body, headers=result.headers)
+        return Response(result.body, status=result.status, headers=result.headers)
 
     if request.args:
         form.validate()
