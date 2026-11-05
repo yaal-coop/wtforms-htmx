@@ -48,17 +48,28 @@ Multi-form pages
 
 The same :attr:`~wtforms_htmx.HtmxFormMixin.submitter` tells *which
 form* was submitted when several share a page. Give each form a
-distinct :class:`~wtforms.form.Form` ``prefix=`` to avoid collisions:
-it namespaces every name (buttons, CSRF token, …), so the form that
-was posted is the only one whose ``submitter`` is not ``None``. The
-others see none of their buttons in the request. The prefix does not
-change the comparison:
+distinct :class:`~wtforms.form.Form` ``prefix=``. It namespaces every
+name and id (buttons, CSRF token, …), so the form that was posted is
+the only one whose ``submitter`` is not ``None``. Without it, two
+forms with a field of the same name both handle the request of that
+field: both run its callbacks and its inline validation.
+
+Pass the form data only to the form that was posted. A form built with
+form data reads a missing checkbox as unchecked and a missing
+:class:`~wtforms.fields.FieldList` as empty, so the other form would
+lose them. The prefix tells which form the data comes from. It does not
+change the comparison with ``submitter``:
 
 .. code-block:: python
 
-    formdata = request.form or None
-    profile = ProfileForm(formdata, prefix="profile", headers=request.headers)
-    settings = SettingsForm(formdata, prefix="settings", headers=request.headers)
+    def formdata(prefix):
+        if any(key.startswith(f"{prefix}-") for key in request.form):
+            return request.form
+
+        return None
+
+    profile = ProfileForm(formdata("profile"), prefix="profile", headers=request.headers)
+    settings = SettingsForm(formdata("settings"), prefix="settings", headers=request.headers)
 
     if result := profile.partial() or settings.partial():
         return Response(result.body, status=result.status, headers=result.headers)
