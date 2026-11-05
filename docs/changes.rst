@@ -11,6 +11,13 @@ Unreleased
   request does not post its name and value. On htmx 4, a button with a
   trigger declaration must be a submit button: a ``type="button"``
   button does not post them either, so its callback does not run.
+- The form checks the CSRF token while it is built only when the request
+  fires one of its trigger declarations or validates one of its fields
+  inline. On a page with several forms, the forms that were not posted
+  no longer show a CSRF error. In the other cases, the CSRF field has no
+  error until :meth:`~wtforms.form.Form.validate` runs. Code that read
+  ``form.csrf_token.errors`` right after building the form must call
+  :meth:`~wtforms.form.Form.validate` instead.
 
 Version 0.1.3
 -------------

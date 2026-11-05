@@ -180,6 +180,12 @@ token first. With an invalid token, no callback runs and the error is
 set on the CSRF field. The view can then answer as it does for any CSRF
 error.
 
+The form checks the token only when the request fires one of its
+trigger declarations or validates one of its fields inline. A plain
+submit, or a request for another form of the page, leaves the check to
+:meth:`~wtforms.form.Form.validate`. So on a page with several forms,
+only the posted form can report a CSRF error.
+
 With CSRF protection off, any POST runs the callbacks. A callback that
 writes to a database or calls an external service needs CSRF protection.
 

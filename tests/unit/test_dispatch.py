@@ -584,6 +584,62 @@ def test_csrf_is_not_checked_without_formdata():
     assert not form.csrf_token.errors
 
 
+def test_invalid_csrf_token_runs_no_source_callback():
+    """An htmx request from a field without a valid CSRF token runs no callback."""
+    calls = []
+
+    class _Form(_CsrfTagsForm):
+        country = StringField()
+        region = StringField().triggered_by(
+            "country", lambda form, source, target: calls.append(target.name)
+        )
+
+    form = _Form(
+        MultiDict({"country": "FR", "region": ""}),
+        meta={"csrf_context": {}},
+        headers=htmx_headers("country"),
+    )
+    assert calls == []
+    assert form.csrf_token.errors
+    assert form.partial() is None
+
+
+def test_csrf_is_not_checked_on_a_plain_submit():
+    """A submit from a button without triggers leaves the CSRF check to validate."""
+
+    class _Form(_CsrfTagsForm):
+        save = SubmitField("Save")
+
+    form = _Form(MultiDict({"tags-0": "a", "save": "Save"}), meta={"csrf_context": {}})
+    assert not form.csrf_token.errors
+    assert not form.validate()
+    assert form.csrf_token.errors
+
+
+def test_csrf_is_not_checked_for_another_form():
+    """A form that the request does not concern reports no CSRF error."""
+    formdata = MultiDict({"profile-tags-0": "a", "profile-add_tag": ""})
+    profile = _CsrfTagsForm(formdata, prefix="profile-", meta={"csrf_context": {}})
+    settings = _CsrfTagsForm(formdata, prefix="settings-", meta={"csrf_context": {}})
+    assert profile.csrf_token.errors
+    assert not settings.csrf_token.errors
+
+
+def test_csrf_is_not_checked_for_an_htmx_request_from_another_form():
+    """An htmx request from a field of another form reports no CSRF error."""
+
+    class _Form(_CsrfTagsForm):
+        country = StringField()
+        region = StringField().triggered_by("country")
+
+    formdata = MultiDict({"profile-country": "FR"})
+    headers = htmx_headers("profile-country")
+    settings = _Form(
+        formdata, prefix="settings-", meta={"csrf_context": {}}, headers=headers
+    )
+    assert not settings.csrf_token.errors
+
+
 def test_mutated_after_a_mutation_click():
     """A click on a button with triggers sets mutated."""
     form = _TagsForm(MultiDict({"tags-0": "a", "add_tag": ""}))

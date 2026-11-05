@@ -574,7 +574,11 @@ class HtmxFormMixin:
         state such as ``choices`` reflects the new data.
 
         With CSRF protection on, a submitted form with an invalid token runs
-        no callback. The error is set on the CSRF field.
+        no callback. The error is set on the CSRF field. The token is checked
+        only when the request fires a trigger declaration of this form or
+        validates one of its fields inline. A plain submit, or a request for
+        another form of the page, leaves the check to
+        :meth:`~wtforms.form.Form.validate`.
         """
         if self.__dict__.get("_htmx_mutation") is not None:
             return
@@ -582,11 +586,23 @@ class HtmxFormMixin:
         # Stored even when empty: its presence marks that mutate has run.
         mutation = _HtmxMutation()
         self._htmx_mutation = mutation
+        button = self._htmx_trigger_button()
+        source = self._htmx_trigger_source() if button is None else None
+        if button is None and source is None:
+            return
+
         if not self._htmx_csrf_valid():
             return
 
-        self._dispatch_button(mutation)
-        self._dispatch_source_request(mutation)
+        if button is not None:
+            self._dispatch_button(button, mutation)
+            # The button callbacks may rebuild FieldList rows: resolve the
+            # source after them, so it is a field of the current rows.
+            source = self._htmx_trigger_source()
+
+        if source is not None:
+            self._dispatch_source_request(source, mutation)
+
         if mutation.dispatched:
             self.post_process(self._htmx_formdata)
 
@@ -597,12 +613,35 @@ class HtmxFormMixin:
 
         return self._fields[self.meta.csrf_field_name].validate(self)
 
-    def _dispatch_button(self, mutation: _HtmxMutation) -> None:
-        """Run the callbacks of the button that submitted the form."""
+    def _htmx_trigger_button(self) -> Field | None:
+        """Return the button that submitted the form, when it has triggers."""
         button = self.submitter
-        if button is None or not (triggers := _state(button, "_htmx_triggers")):
-            return
+        if button is None or not _state(button, "_htmx_triggers"):
+            return None
 
+        return button
+
+    def _htmx_trigger_source(self) -> Field | None:
+        """Return the field that sent the htmx request, when it has callbacks to run."""
+        if not self._htmx_headers:
+            return None
+
+        source_id = _parse_request(self._htmx_headers).source_id
+        if (field := _resolve_source_field(self, source_id)) is None:
+            return None
+
+        if (
+            _state(field, "_htmx_selector_target") is not None
+            or _state(field, "_htmx_trigger_sources")
+            or self._source_posted_targets(field)
+        ):
+            return field
+
+        return None
+
+    def _dispatch_button(self, button: Field, mutation: _HtmxMutation) -> None:
+        """Run the callbacks of the button that submitted the form."""
+        triggers = _state(button, "_htmx_triggers")
         host = getattr(button, "_form", None) or self
         for target_name, entry in triggers.items():
             kind, target = _classify_target(host, self, target_name)
@@ -619,7 +658,7 @@ class HtmxFormMixin:
 
             mutation.targets.append(target)
 
-    def _dispatch_source_request(self, mutation: _HtmxMutation) -> None:
+    def _dispatch_source_request(self, field: Field, mutation: _HtmxMutation) -> None:
         """Run the callbacks for the field that sent an htmx request.
 
         A field with a selector target runs that callback with the selector
@@ -629,13 +668,6 @@ class HtmxFormMixin:
         that only posts for its targets does not re-render: the response
         would undo the changes the user made while it was in flight.
         """
-        if not self._htmx_headers:
-            return
-
-        source_id = _parse_request(self._htmx_headers).source_id
-        if (field := _resolve_source_field(self, source_id)) is None:
-            return
-
         outgoing = self._source_posted_targets(field)
         if _state(field, "_htmx_selector_target") is not None:
             self._dispatch_selector(field, mutation)
