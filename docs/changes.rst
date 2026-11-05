@@ -18,6 +18,10 @@ Unreleased
   error until :meth:`~wtforms.form.Form.validate` runs. Code that read
   ``form.csrf_token.errors`` right after building the form must call
   :meth:`~wtforms.form.Form.validate` instead.
+- When an invalid CSRF token blocks an htmx request,
+  :meth:`~wtforms_htmx.HtmxFormMixin.partial` returns an empty response
+  that leaves the page as it is. Before, it returned ``None``,
+  and the full page of the view replaced the field.
 
 Version 0.1.3
 -------------

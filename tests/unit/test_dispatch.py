@@ -14,6 +14,7 @@ from wtforms import widgets
 from wtforms.csrf.session import SessionCSRF
 
 from wtforms_htmx import HtmxForm
+from wtforms_htmx import HtmxResponse
 from wtforms_htmx.mutations import list_add
 from wtforms_htmx.mutations import list_remove
 from wtforms_htmx.mutations import value_add
@@ -557,14 +558,14 @@ def test_invalid_csrf_token_runs_no_callback():
     assert form.csrf_token.errors
 
 
-def test_invalid_csrf_token_sends_no_partial():
-    """An htmx request without a valid CSRF token gets no partial."""
+def test_invalid_csrf_token_leaves_the_page_as_it_is():
+    """An htmx request without a valid CSRF token gets an empty response with no swap."""
     form = _CsrfTagsForm(
         MultiDict({"tags-0": "a", "add_tag": ""}),
         meta={"csrf_context": {}},
         headers={"HX-Request": "true", "HX-Source": "button#add_tag"},
     )
-    assert form.partial() is None
+    assert form.partial() == HtmxResponse(body="", headers={"HX-Reswap": "none"})
 
 
 def test_valid_csrf_token_runs_the_callbacks():
@@ -601,7 +602,22 @@ def test_invalid_csrf_token_runs_no_source_callback():
     )
     assert calls == []
     assert form.csrf_token.errors
-    assert form.partial() is None
+    assert form.partial() == HtmxResponse(body="", headers={"HX-Reswap": "none"})
+
+
+def test_invalid_csrf_token_blocks_inline_validation():
+    """An inline validation request without a valid CSRF token leaves the page as it is."""
+
+    class _Form(_CsrfTagsForm):
+        name = StringField()
+
+    form = _Form(
+        MultiDict({"name": "x"}),
+        meta={"csrf_context": {}},
+        headers=htmx_headers("name"),
+    )
+    assert form.csrf_token.errors
+    assert form.partial() == HtmxResponse(body="", headers={"HX-Reswap": "none"})
 
 
 def test_csrf_is_not_checked_on_a_plain_submit():

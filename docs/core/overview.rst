@@ -177,8 +177,10 @@ Callbacks run while the form is built, before
 :meth:`~wtforms.form.Form.validate`. With CSRF protection on
 (:attr:`Meta.csrf <wtforms.meta.DefaultMeta.csrf>`), the form checks the
 token first. With an invalid token, no callback runs and the error is
-set on the CSRF field. The view can then answer as it does for any CSRF
-error.
+set on the CSRF field. On an htmx request,
+:meth:`~wtforms_htmx.HtmxFormMixin.partial` returns an empty response
+that leaves the page as it is. On a plain submit, the view shows the
+form with its CSRF error, as for any CSRF error.
 
 The form checks the token only when the request fires one of its
 trigger declarations or validates one of its fields inline. A plain

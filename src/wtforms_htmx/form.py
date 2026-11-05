@@ -325,7 +325,9 @@ class HtmxFormMixin:
         and the optional htmx response headers (typically
         :htmx-header:`hx-retarget`), or ``None`` when there's no partial
         to produce: non-htmx request, :htmx-attr:`hx-boost` full-page swap, or
-        nothing to re-render.
+        nothing to re-render. When an invalid CSRF token blocked the
+        callbacks, it returns an empty response with
+        :htmx-header:`hx-reswap` set to ``none``, so the page stays as it is.
 
         Uses the request headers captured at form construction
         (``Form(formdata, headers=request.headers)``).
@@ -574,10 +576,11 @@ class HtmxFormMixin:
         state such as ``choices`` reflects the new data.
 
         With CSRF protection on, a submitted form with an invalid token runs
-        no callback. The error is set on the CSRF field. The token is checked
-        only when the request fires a trigger declaration of this form or
-        validates one of its fields inline. A plain submit, or a request for
-        another form of the page, leaves the check to
+        no callback. The error is set on the CSRF field, and :meth:`partial`
+        returns an empty response that leaves the page as it is. The token is
+        checked only when the request fires a trigger declaration of this
+        form or validates one of its fields inline. A plain submit, or a
+        request for another form of the page, leaves the check to
         :meth:`~wtforms.form.Form.validate`.
         """
         if self.__dict__.get("_htmx_mutation") is not None:
@@ -592,6 +595,7 @@ class HtmxFormMixin:
             return
 
         if not self._htmx_csrf_valid():
+            mutation.csrf_blocked = True
             return
 
         if button is not None:

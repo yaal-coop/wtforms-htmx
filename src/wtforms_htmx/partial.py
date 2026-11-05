@@ -38,7 +38,7 @@ class HtmxResponse:
     The library sets :htmx-header:`hx-retarget` (when the fragment's
     outer element is not the element htmx targeted) and
     :htmx-header:`hx-reswap` (``none`` when a selector target's callback
-    returns no body). Add any other htmx response header yourself
+    returns no body, or when an invalid CSRF token blocked the callbacks). Add any other htmx response header yourself
     (:htmx-header:`hx-trigger` to fire a client event,
     :htmx-header:`hx-redirect`, :htmx-header:`hx-refresh`,
     :htmx-header:`hx-push-url`, :htmx-header:`hx-reselect`, …) by merging
@@ -67,6 +67,7 @@ class _HtmxMutation:
     primary_field: Any = None
     oob_extras: list[Any] = field(default_factory=list)
     selector_dispatched: bool = False
+    csrf_blocked: bool = False
 
     @property
     def dispatched(self) -> bool:
@@ -277,6 +278,9 @@ def _compute_partial(
         return None
 
     mutation = getattr(form, "_htmx_mutation", None)
+    if mutation is not None and mutation.csrf_blocked:
+        return HtmxResponse(body="", headers={"HX-Reswap": "none"})
+
     if mutation is not None and mutation.dispatched:
         return _render_mutation_response(form, mutation, request)
 
